@@ -32,10 +32,18 @@ public final class SkillsGui extends SimpleGui {
 	private static final int REFRESH_TICKS = 20;
 
 	private int ticks = 0;
+	/** Whose skills are shown; the viewer ({@code player}) unless opened with /skills view. */
+	private final ServerPlayer subject;
 
 	public SkillsGui(ServerPlayer player) {
-		super(MenuType.GENERIC_9x3, player, false);
-		setTitle(Component.literal(TITLE));
+		this(player, player);
+	}
+
+	/** Read-only view of another player's skills (no popups toggle). */
+	public SkillsGui(ServerPlayer viewer, ServerPlayer subject) {
+		super(MenuType.GENERIC_9x3, viewer, false);
+		this.subject = subject;
+		setTitle(Component.literal(viewer == subject ? TITLE : TITLE + ": " + subject.getName().getString()));
 		setLockPlayerInventory(true);
 		refresh();
 	}
@@ -77,17 +85,19 @@ public final class SkillsGui extends SimpleGui {
 
 		int total = 0;
 		for (Skill skill : Skill.values()) {
-			int level = SkillService.level(player, skill);
+			int level = SkillService.level(subject, skill);
 			total += level;
-			setSlot(slotOf(skill), skillIcon(skill, level, SkillService.progress(player).xp(skill), curve));
+			setSlot(slotOf(skill), skillIcon(skill, level, SkillService.progress(subject).xp(skill), curve));
 		}
 		GuiElementBuilder book = new GuiElementBuilder(Items.BOOK)
 			.setName(plain(SkillsText.totalLine(total, max * Skill.values().length), ChatFormatting.GOLD));
 		for (Skill skill : Skill.values()) {
-			book.addLoreLine(plain(skill.displayName() + ": " + SkillService.level(player, skill), ChatFormatting.GRAY));
+			book.addLoreLine(plain(skill.displayName() + ": " + SkillService.level(subject, skill), ChatFormatting.GRAY));
 		}
 		setSlot(TOTAL_SLOT, book);
-		setSlot(POPUPS_SLOT, popupsButton());
+		if (subject == player) {
+			setSlot(POPUPS_SLOT, popupsButton());
+		}
 	}
 
 	private static GuiElementBuilder skillIcon(Skill skill, int level, long xp, XpCurve curve) {

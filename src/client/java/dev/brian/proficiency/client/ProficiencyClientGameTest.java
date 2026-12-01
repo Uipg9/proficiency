@@ -108,6 +108,8 @@ public class ProficiencyClientGameTest implements FabricClientGameTest {
 				step("13 keybind", this::keybind);
 				// Last, so a failure here does not hide steps 10-13.
 				step("9b combat killing blow", this::killingBlow);
+				step("14 view another player", this::viewOther);
+				step("15 reload config", this::reloadConfig);
 			} finally {
 				SkillService.setConfigForTesting(ProficiencyConfig.defaults());
 			}
@@ -411,6 +413,48 @@ public class ProficiencyClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot("skills-via-keybind");
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(5);
+	}
+
+	/** /skills view: a read-only menu of someone else's skills (title names them, no popups toggle). */
+	private void viewOther() {
+		onServer(server -> {
+			ServerPlayer p = player(server);
+			ServerPlayer other = net.fabricmc.fabric.api.entity.FakePlayer.get(p.level(),
+				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Steve2"));
+			SkillService.setLevel(other, Skill.FARMING, 7);
+			new dev.brian.proficiency.gui.SkillsGui(p, other).open();
+			return null;
+		});
+		context.waitForScreen(ContainerScreen.class);
+		context.waitTicks(10);
+		String title = context.computeOnClient(mc -> mc.gui.screen().getTitle().getString());
+		expect(title.equals("Skills: Steve2"), "view title should name the other player, got " + title);
+		String popups = context.computeOnClient(mc -> ((AbstractContainerScreen<?>) mc.gui.screen()).getMenu()
+			.slots.get(dev.brian.proficiency.gui.SkillsGui.POPUPS_SLOT).getItem().getItem().toString());
+		expect(!popups.contains("dye"), "viewing someone else must not show the popups toggle, got " + popups);
+		context.takeScreenshot("skills-view-other");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+	}
+
+	/** /skills reload (op) re-reads config/proficiency.json. */
+	private void reloadConfig() {
+		java.nio.file.Path file = FabricLoader.getInstance().getConfigDir().resolve("proficiency.json");
+		try {
+			java.nio.file.Files.writeString(file, "{\"maxLevel\": 60}");
+			world.getServer().runCommand("skills reload");
+			context.waitTicks(5);
+			int max = onServer(server -> SkillService.curve().maxLevel());
+			expect(max == 60, "after /skills reload with maxLevel 60 the curve max should be 60, got " + max);
+		} catch (java.io.IOException e) {
+			throw new AssertionError("could not write " + file, e);
+		} finally {
+			try {
+				java.nio.file.Files.writeString(file, ProficiencyConfig.defaults().toJson());
+			} catch (java.io.IOException ignored) {
+				// the run dir is wiped between runs anyway
+			}
+		}
 	}
 
 	// ---- server helpers (run on the server thread) ------------------------------------------------------------

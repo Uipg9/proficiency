@@ -32,8 +32,10 @@ minutes, and level 50 takes a long survival world (level 25 is only about 8% of 
 |---|---|
 | `/skills` | Open the skills menu (levels, XP, progress bars, current and next-level bonuses) |
 | `/skills popups on\|off` | Turn the `+8 Mining XP` action-bar messages on or off (also a button in the menu) |
+| `/skills view <player>` | Look at another player's skills (read-only) |
 | `/skills set <player> <skill> <level>` | Operators: set a level |
 | `/skills reset <player>` | Operators: reset all skills |
+| `/skills reload` | Operators: reload `config/proficiency.json` without restarting |
 
 Press **K** to open the menu (rebind under Controls, category "Proficiency"). With
 [Controlify](https://modrinth.com/mod/controlify) installed there is an "Open Skills" controller binding and a

@@ -17,7 +17,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** /skills (menu), /skills popups on|off, and the OP commands /skills set and /skills reset. */
+/** /skills (menu), /skills popups on|off, /skills view <player>, and the OP commands /skills set, reset and reload. */
 public final class SkillsCommands {
 	private SkillsCommands() {}
 
@@ -27,6 +27,12 @@ public final class SkillsCommands {
 			.then(Commands.literal("popups")
 				.then(Commands.literal("on").executes(c -> popups(c.getSource(), true)))
 				.then(Commands.literal("off").executes(c -> popups(c.getSource(), false))))
+			.then(Commands.literal("view")
+				.then(Commands.argument("player", EntityArgument.player())
+					.executes(c -> view(c.getSource(), EntityArgument.getPlayer(c, "player")))))
+			.then(Commands.literal("reload")
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.executes(c -> reload(c.getSource())))
 			.then(Commands.literal("set")
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("player", EntityArgument.player())
@@ -44,6 +50,19 @@ public final class SkillsCommands {
 	private static int open(CommandSourceStack source) throws CommandSyntaxException {
 		ServerPlayer p = source.getPlayerOrException();
 		new SkillsGui(p).open();
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int view(CommandSourceStack source, ServerPlayer target) throws CommandSyntaxException {
+		ServerPlayer p = source.getPlayerOrException();
+		new SkillsGui(p, target).open();
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int reload(CommandSourceStack source) {
+		SkillService.loadConfig(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
+		int max = SkillService.curve().maxLevel();
+		source.sendSuccess(() -> Component.literal("Reloaded config/proficiency.json (max level " + max + ")."), true);
 		return Command.SINGLE_SUCCESS;
 	}
 
