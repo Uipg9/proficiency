@@ -130,3 +130,8 @@ torchflower) are always tracked. A unit test adds 200k positions in well under 2
   survival path, so every vein block goes through `dropResources` with the player: XP and bonus apply, real pos.
   FallingTree 26.3-25 is the version the research covered. Its trunk-loot percentage option can skip
   `dropResources` for some logs (no XP for those).
+
+## Verification log
+- 2026-11-30: 60 unit tests + 14-step client gametest green; CI green on push (27cb5d5).
+- 2026-12-01: same gametest green with Controlify 3.5.3 + YACL 3.9.7 + Fabric Language Kotlin loaded (83 mods, no Proficiency errors).
+
