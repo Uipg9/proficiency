@@ -1,3 +1,5 @@
+<p align="center"><img src="src/main/resources/assets/proficiency/icon.png" width="128" alt="Proficiency icon"></p>
+
 # Proficiency
 
 Skills for **Minecraft 26.3** (Fabric), inspired by Old School RuneScape. Mining, Woodcutting, Farming and Combat each
