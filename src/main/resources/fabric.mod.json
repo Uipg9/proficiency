@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "proficiency",
+	"version": "${version}",
+	"name": "Proficiency",
+	"description": "OSRS-style skills for vanilla: Mining, Woodcutting, Farming and Combat level up as you play and give small bonuses.",
+	"authors": [
+		"Uipg9"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/proficiency/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.brian.proficiency.Proficiency"
+		],
+		"client": [
+			"dev.brian.proficiency.client.ProficiencyClient"
+		],
+		"controlify": [
+			"dev.brian.proficiency.client.ProficiencyControlify"
+		],
+		"fabric-client-gametest": [
+			"dev.brian.proficiency.client.ProficiencyClientGameTest"
+		]
+	},
+	"mixins": [
+		"proficiency.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${minecraft_dependency}",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"controlify": "*"
+	}
+}

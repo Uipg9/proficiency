@@ -1,0 +1,80 @@
+package dev.brian.proficiency.gui;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.brian.proficiency.core.Skill;
+import dev.brian.proficiency.game.SkillService;
+import java.util.Arrays;
+import java.util.Optional;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/** /skills (menu), /skills popups on|off, and the OP commands /skills set and /skills reset. */
+public final class SkillsCommands {
+	private SkillsCommands() {}
+
+	public static void register(CommandDispatcher<CommandSourceStack> d, CommandBuildContext ctx, Commands.CommandSelection env) {
+		d.register(Commands.literal("skills")
+			.executes(c -> open(c.getSource()))
+			.then(Commands.literal("popups")
+				.then(Commands.literal("on").executes(c -> popups(c.getSource(), true)))
+				.then(Commands.literal("off").executes(c -> popups(c.getSource(), false))))
+			.then(Commands.literal("set")
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.argument("player", EntityArgument.player())
+					.then(Commands.argument("skill", StringArgumentType.word())
+						.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Skill.values()).map(Skill::id), b))
+						.then(Commands.argument("level", IntegerArgumentType.integer(1))
+							.executes(c -> set(c.getSource(), EntityArgument.getPlayer(c, "player"),
+								StringArgumentType.getString(c, "skill"), IntegerArgumentType.getInteger(c, "level")))))))
+			.then(Commands.literal("reset")
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.argument("player", EntityArgument.player())
+					.executes(c -> reset(c.getSource(), EntityArgument.getPlayer(c, "player"))))));
+	}
+
+	private static int open(CommandSourceStack source) throws CommandSyntaxException {
+		ServerPlayer p = source.getPlayerOrException();
+		new SkillsGui(p).open();
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int popups(CommandSourceStack source, boolean on) throws CommandSyntaxException {
+		ServerPlayer p = source.getPlayerOrException();
+		SkillService.setPopups(p, on);
+		source.sendSuccess(() -> Component.literal("XP popups " + (on ? "on" : "off") + "."), false);
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int set(CommandSourceStack source, ServerPlayer target, String skillId, int level) {
+		Optional<Skill> skill = Skill.byId(skillId);
+		if (skill.isEmpty()) {
+			source.sendFailure(Component.literal("Unknown skill: " + skillId));
+			return 0;
+		}
+		int max = SkillService.curve().maxLevel();
+		if (level > max) {
+			source.sendFailure(Component.literal("Level must be between 1 and " + max + "."));
+			return 0;
+		}
+		SkillService.setLevel(target, skill.get(), level);
+		String name = target.getName().getString();
+		source.sendSuccess(() -> Component.literal("Set " + name + "'s " + skill.get().displayName() + " to level " + level + "."), true);
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static int reset(CommandSourceStack source, ServerPlayer target) {
+		SkillService.reset(target);
+		String name = target.getName().getString();
+		source.sendSuccess(() -> Component.literal("Reset all skills of " + name + "."), true);
+		return Command.SINGLE_SUCCESS;
+	}
+}
