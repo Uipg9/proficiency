@@ -2,7 +2,7 @@
 
 # Proficiency
 
-Skills for **Minecraft 26.3** (Fabric), inspired by Old School RuneScape. Mining, Woodcutting, Farming and Combat each
+Skills for **Minecraft 26.4** (Fabric), inspired by Old School RuneScape. Mining, Woodcutting, Farming and Combat each
 have their own XP and level up as you play. Every level gives a small boost. Nothing new is added to the game:
 no items, no blocks, no gear locks, and no penalty when you die.
 

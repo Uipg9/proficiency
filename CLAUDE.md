@@ -1,6 +1,6 @@
 # Proficiency: working notes for Claude
 
-- Minecraft 26.3 Fabric mod. Java 25. Unobfuscated: use Mojang names, never add mappings/yarn.
+- Minecraft 26.4 Fabric mod. Java 25. Unobfuscated: use Mojang names, never add mappings/yarn.
 - Porting to a new MC version: only edit `gradle.properties` (`minecraft_version`, `minecraft_dependency`,
   `fabric_api_version`); never hardcode the version in `fabric.mod.json`. Bulk port: template `scripts\port-all.ps1`.
 - TDD: write a failing JUnit test in `src/test` first, then implement. In-game checks go in

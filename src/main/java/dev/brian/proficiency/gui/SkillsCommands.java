@@ -2,18 +2,20 @@ package dev.brian.proficiency.gui;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.brian.proficiency.core.Skill;
 import dev.brian.proficiency.game.SkillService;
 import java.util.Arrays;
 import java.util.Optional;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -31,18 +33,19 @@ public final class SkillsCommands {
 				.then(Commands.argument("player", EntityArgument.player())
 					.executes(c -> view(c.getSource(), EntityArgument.getPlayer(c, "player")))))
 			.then(Commands.literal("reload")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(c -> reload(c.getSource())))
 			.then(Commands.literal("set")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("player", EntityArgument.player())
-					.then(Commands.argument("skill", StringArgumentType.word())
-						.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Skill.values()).map(Skill::id), b))
-						.then(Commands.argument("level", IntegerArgumentType.integer(1))
+					.then(Commands.argument("skill", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, c, b) ->
+							SuggestionContext.suggest(Arrays.stream(Skill.values()).map(Skill::id), b)))
+						.then(Commands.argument("level", IntegerArgument.integer(1))
 							.executes(c -> set(c.getSource(), EntityArgument.getPlayer(c, "player"),
-								StringArgumentType.getString(c, "skill"), IntegerArgumentType.getInteger(c, "level")))))))
+								StringArgument.getString(c, "skill"), IntegerArgument.getInteger(c, "level")))))))
 			.then(Commands.literal("reset")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("player", EntityArgument.player())
 					.executes(c -> reset(c.getSource(), EntityArgument.getPlayer(c, "player"))))));
 	}
